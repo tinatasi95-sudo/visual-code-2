@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<!-- saved from url=(0079)file:///C:/Users/user/Downloads/%E9%A3%B2%E6%96%99%E8%A8%82%E8%B3%BC%20(5).html -->
+<html lang="zh-TW"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>飲料訂購</title>
+<link href="./U260305_2飲料訂購AI_files/css2" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans TC', sans-serif;
+    background: #e8e8e8;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 30px 16px;
+  }
+
+  .card {
+    background: #f2f2f2;
+    border-radius: 16px;
+    width: 100%;
+    max-width: 560px;
+    overflow: hidden;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.13);
+  }
+
+  .header {
+    background: linear-gradient(135deg, #2e9e6b 0%, #1a7a50 100%);
+    padding: 36px 20px 32px;
+    text-align: center;
+    position: relative;
+  }
+  .header h1 {
+    display: inline-block;
+    background: #1565c0;
+    color: #fff;
+    font-size: 2.2rem;
+    font-weight: 900;
+    padding: 8px 28px;
+    border-radius: 4px;
+    letter-spacing: 4px;
+  }
+
+  .form-body {
+    padding: 28px 32px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .field label {
+    display: block;
+    font-size: 0.85rem;
+    color: #555;
+    margin-bottom: 6px;
+  }
+
+  .field input[type="text"],
+  .field select,
+  .field textarea {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1.5px solid #ccc;
+    border-radius: 8px;
+    background: #fff;
+    font-size: 0.95rem;
+    font-family: inherit;
+    color: #333;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .field input[type="text"]:focus,
+  .field select:focus,
+  .field textarea:focus {
+    border-color: #2e9e6b;
+  }
+  .field textarea { resize: vertical; min-height: 40px; }
+
+  .field select.invalid { border-color: #e53935; }
+  .error-msg { color: #e53935; font-size: 0.8rem; margin-top: 4px; display: none; }
+  .error-msg.show { display: block; }
+
+  /* Checkboxes */
+  .checkbox-group-title {
+    font-weight: 700;
+    font-size: 0.95rem;
+    margin-bottom: 8px;
+    color: #222;
+  }
+  .checkbox-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .checkbox-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    font-size: 0.95rem;
+    color: #333;
+  }
+  .checkbox-item input[type="checkbox"] {
+    width: 20px; height: 20px;
+    accent-color: #1565c0;
+    cursor: pointer;
+  }
+
+  /* Range */
+  .range-label {
+    font-size: 0.95rem;
+    color: #333;
+    margin-bottom: 6px;
+  }
+  .range-label span {
+    font-weight: 900;
+    color: #333;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: #1565c0;
+    height: 4px;
+    cursor: pointer;
+  }
+
+  /* Price range row */
+  .price-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.95rem;
+    color: #333;
+    flex-wrap: wrap;
+    margin-bottom: 4px;
+  }
+  .price-row .unit { color: #e65100; font-weight: 900; font-size: 1.1rem; }
+  .price-row .xx { color: #e65100; font-weight: 900; font-size: 1.1rem; }
+
+  /* Total */
+  .total {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #e53935;
+  }
+  .total span { font-weight: 900; font-size: 1.3rem; }
+
+  /* Buttons */
+  .btn-row {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px 0 12px;
+  }
+  .btn {
+    padding: 9px 28px;
+    border: none;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    font-family: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .btn:hover { opacity: 0.85; }
+  .btn-cancel { background: #757575; color: #fff; }
+  .btn-submit { background: #1565c0; color: #fff; }
+
+  /* 明細 table */
+  .detail-section { margin-top: 8px; }
+  .detail-title {
+    font-weight: 900;
+    font-size: 1rem;
+    color: #1a7a50;
+    margin-bottom: 8px;
+    border-left: 4px solid #1a7a50;
+    padding-left: 8px;
+  }
+  .detail-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+    background: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.08);
+  }
+  .detail-table th {
+    background: #1a7a50;
+    color: #fff;
+    padding: 8px 12px;
+    text-align: left;
+    font-weight: 700;
+  }
+  .detail-table td {
+    padding: 8px 12px;
+    border-bottom: 1px solid #eee;
+    color: #333;
+    vertical-align: top;
+  }
+  .detail-table tr:last-child td { border-bottom: none; }
+  .detail-table tr:nth-child(even) td { background: #f9f9f9; }
+  .detail-table .price-cell {
+    color: #e53935;
+    font-weight: 900;
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <h1>飲料訂購</h1>
+  </div>
+
+  <div class="form-body">
+
+    <!-- 訂購者名稱 -->
+    <div class="field">
+      <label for="buyer">訂購者名稱(3~5字)</label>
+      <input type="text" id="buyer" placeholder="請輸入3~5字" value="">
+      <div class="error-msg" id="buyer-error"></div>
+    </div>
+
+    <!-- 品品名稱 -->
+    <div class="field">
+      <label for="product">品品名稱</label>
+      <select id="product">
+        <option value="">---請選擇飲料---</option>
+        <option value="珍珠奶茶">珍珠奶茶</option>
+        <option value="抹茶拿鐵">抹茶拿鐵</option>
+        <option value="芒果冰沙">芒果冰沙</option>
+        <option value="烏龍綠茶">烏龍綠茶</option>
+        <option value="黑糖鮮奶">黑糖鮮奶</option>
+        <option value="百香果茶">百香果茶</option>
+        <option value="冬瓜檸檬">冬瓜檸檬</option>
+        <option value="草莓奶昔">草莓奶昔</option>
+        <option value="椰香西米露">椰香西米露</option>
+        <option value="焦糖瑪奇朵">焦糖瑪奇朵</option>
+      </select>
+    </div>
+
+    <!-- 冰塊 -->
+    <div class="field">
+      <select id="ice" class="invalid" onchange="validateIce()">
+        <option value="">---請選擇冰塊---</option>
+        <option value="去冰">去冰</option>
+        <option value="少冰">少冰</option>
+        <option value="正常冰">正常冰</option>
+        <option value="多冰">多冰</option>
+      </select>
+      <div class="error-msg show" id="ice-error">請選擇冰塊</div>
+    </div>
+
+    <!-- 單點配料 -->
+    <div class="field">
+      <div class="checkbox-group-title">單點配料:</div>
+      <div class="checkbox-group">
+        <label class="checkbox-item">
+          <input type="checkbox" class="topping-cb" value="粉圓"> 粉圓
+        </label>
+        <label class="checkbox-item">
+          <input type="checkbox" class="topping-cb" value="QQ"> QQ
+        </label>
+        <label class="checkbox-item">
+          <input type="checkbox" class="topping-cb" value="紅豆"> 紅豆
+        </label>
+        <label class="checkbox-item">
+          <input type="checkbox" class="topping-cb" value="綠豆"> 綠豆
+        </label>
+      </div>
+    </div>
+
+    <!-- 數量 range -->
+    <div class="field">
+      <div class="range-label">數量: <span id="qty-val">1</span> 杯　小計: <span id="qty-subtotal" style="color:#1565c0; font-weight:900;">50</span> 元</div>
+      <input type="range" id="qty" min="1" max="10" step="1" value="1" oninput="updateQty()">
+    </div>
+
+    <!-- 配料 range -->
+    <div class="field">
+      <div class="price-row">
+        配料數量: <span id="addon-qty" style="font-weight:900;">0</span> 項　配料小計: <span class="xx" id="addon-price" style="font-weight:900;">0</span> 元
+      </div>
+      <input type="range" id="addon" min="0" max="4" step="1" value="0" oninput="updateAddonFromRange()">
+    </div>
+
+    <!-- 備註 -->
+    <div class="field">
+      <label for="note">備註(2~10字)</label>
+      <textarea id="note" placeholder=""></textarea>
+    </div>
+
+    <!-- 總價 -->
+    <div class="total">總價: <span id="total-price">50</span>元</div>
+
+    <!-- 明細 table -->
+    <div class="detail-section">
+      <div class="detail-title">明細</div>
+      <table class="detail-table">
+        <thead>
+          <tr>
+            <th>項目</th>
+            <th>內容</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>飲料名稱</td>
+            <td id="d-product">-</td>
+          </tr>
+          <tr>
+            <td>冰塊種類</td>
+            <td id="d-ice">-</td>
+          </tr>
+          <tr>
+            <td>單點配料</td>
+            <td id="d-toppings">無</td>
+          </tr>
+          <tr>
+            <td>備註</td>
+            <td id="d-note">-</td>
+          </tr>
+          <tr>
+            <td>總價</td>
+            <td id="d-total" class="price-cell">50 元</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 按鈕 -->
+    <div class="btn-row">
+      <button class="btn btn-cancel" onclick="resetForm()">取消</button>
+      <button class="btn btn-submit" onclick="submitForm()">送出</button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const BASE_PRICE = 50;
+
+  function updateQty() {
+    const qty = parseInt(document.getElementById('qty').value);
+    document.getElementById('qty-val').textContent = qty;
+    document.getElementById('qty-subtotal').textContent = qty * 50;
+    updateTotal();
+  }
+
+  function updateAddonDisplay(qty) {
+    document.getElementById('addon-qty').textContent = qty;
+    document.getElementById('addon-price').textContent = qty * 10;
+    document.getElementById('addon').value = qty;
+    updateTotal();
+  }
+
+  function updateAddonFromRange() {
+    const qty = parseInt(document.getElementById('addon').value);
+    // sync checkboxes: check first qty items
+    const cbs = document.querySelectorAll('.topping-cb');
+    cbs.forEach((cb, i) => { cb.checked = i < qty; });
+    updateAddonDisplay(qty);
+  }
+
+  function updateAddonFromCheckbox() {
+    const qty = document.querySelectorAll('.topping-cb:checked').length;
+    updateAddonDisplay(qty);
+  }
+
+  function updateTotal() {
+    const qty = parseInt(document.getElementById('qty').value);
+    const addonQty = parseInt(document.getElementById('addon').value) || 0;
+    const total = (BASE_PRICE * qty) + (addonQty * 10);
+    document.getElementById('total-price').textContent = total;
+    updateDetail();
+  }
+
+  function validateIce() {
+    const ice = document.getElementById('ice');
+    const err = document.getElementById('ice-error');
+    if (ice.value === '') {
+      ice.classList.add('invalid');
+      err.classList.add('show');
+    } else {
+      ice.classList.remove('invalid');
+      err.classList.remove('show');
+      updateDetail();
+    }
+  }
+
+  function resetForm() {
+    document.getElementById('buyer').value = '';
+    document.getElementById('product').value = '';
+    document.getElementById('ice').value = '';
+    document.getElementById('ice').classList.add('invalid');
+    document.getElementById('ice-error').classList.add('show');
+    document.querySelectorAll('.checkbox-item input').forEach(cb => cb.checked = false);
+    document.getElementById('qty').value = 1;
+    document.getElementById('qty-val').textContent = 1;
+    document.getElementById('addon').value = 0;
+    document.getElementById('addon-qty').textContent = 0;
+    document.getElementById('addon-price').textContent = 0;
+    document.getElementById('note').value = '';
+    document.getElementById('total-price').textContent = BASE_PRICE;
+    document.getElementById('d-product').textContent = '-';
+    document.getElementById('d-ice').textContent = '-';
+    document.getElementById('d-toppings').textContent = '-';
+    document.getElementById('d-total').textContent = '-';
+    document.getElementById('d-note').textContent = '-';
+  }
+
+  function updateDetail() {
+    const product = document.getElementById('product').value || '-';
+    const ice = document.getElementById('ice').value || '-';
+    const checked = [...document.querySelectorAll('.topping-cb:checked')].map(cb => cb.value);
+    const toppings = checked.length ? checked.join('、') : '無';
+    const total = document.getElementById('total-price').textContent;
+
+    document.getElementById('d-product').textContent = product;
+    document.getElementById('d-ice').textContent = ice;
+    document.getElementById('d-toppings').textContent = toppings;
+    document.getElementById('d-total').textContent = total + ' 元';
+    const note = document.getElementById('note').value.trim();
+    document.getElementById('d-note').textContent = note || '-';
+  }
+
+  function submitForm() {
+    validateIce();
+    const ice = document.getElementById('ice').value;
+    if (!ice) { alert('請選擇冰塊'); return; }
+
+    const order = {
+      buyer: document.getElementById('buyer').value,
+      product: document.getElementById('product').value,
+      ice: ice,
+      toppings: [...document.querySelectorAll('.topping-cb:checked')].map(cb => cb.value),
+      qty: parseInt(document.getElementById('qty').value),
+      addonQty: parseInt(document.getElementById('addon').value),
+      note: document.getElementById('note').value,
+      total: parseInt(document.getElementById('total-price').textContent)
+    };
+
+    fetch('http://localhost:3000/drinks', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(order)
+    })
+    .then(res => res.json())
+    .then(data => {
+      alert('訂單已送出！編號：' + data.id);
+      resetForm();
+    })
+    .catch(err => {
+      alert('送出失敗，請確認伺服器是否啟動');
+      console.error(err);
+    });
+  }
+
+  // init
+  updateTotal();
+
+  // checkbox 監聽
+  document.querySelectorAll('.topping-cb').forEach(cb => {
+    cb.addEventListener('change', updateAddonFromCheckbox);
+  });
+
+  // 備註監聽
+  document.getElementById('note').addEventListener('input', updateDetail);
+
+  // 訂購者名稱監聽
+  document.getElementById('buyer').addEventListener('input', function () {
+    const val = this.value.trim();
+    const err = document.getElementById('buyer-error');
+    const len = [...val].length; // 支援中文字元計算
+    if (val === '') {
+      err.textContent = '請輸入訂購者名稱';
+      err.classList.add('show');
+      this.style.borderColor = '#e53935';
+    } else if (len < 3 || len > 5) {
+      err.textContent = `目前 ${len} 字，請輸入 3~5 字`;
+      err.classList.add('show');
+      this.style.borderColor = '#e53935';
+    } else {
+      err.textContent = '';
+      err.classList.remove('show');
+      this.style.borderColor = '#2e9e6b';
+    }
+  });
+</script>
+
+
+</body></html>
